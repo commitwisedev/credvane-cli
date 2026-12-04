@@ -1,0 +1,7 @@
+# Release builds and a locally built binary
+dist/
+/credvane
+/credvane.exe
+# The action's dependencies
+node_modules/
+.DS_Store

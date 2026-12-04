@@ -1,0 +1,36 @@
+name: integrations
+
+# Test the CI integrations: the GitHub Action (TypeScript; its unit tests, and that the committed dist/ is built from
+# src/), then every integration end to end against stand-ins, with a CLI built from this repository for the Buildkite
+# plugin and the GitLab template.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: The action's checks (types, unit tests, dist/ built from src/)
+        working-directory: integrations/credvane-action
+        run: |
+          npm install -g pnpm@12
+          pnpm install --frozen-lockfile
+          pnpm typecheck
+          pnpm test
+          pnpm build
+          git diff --exit-code -- dist || { echo "dist/ is out of date: run pnpm build and commit it" >&2; exit 1; }
+      - name: PyYAML (reads the GitLab template)
+        run: python3 -c 'import yaml' 2> /dev/null || python3 -m pip install --user pyyaml
+      - run: integrations/test/run.sh

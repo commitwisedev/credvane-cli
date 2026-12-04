@@ -1,0 +1,19 @@
+{
+  "name": "credvane-action",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Read credentials from Credvane with the job's OIDC token (GitHub, Forgejo and Gitea Actions)",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.5"
+  }
+}

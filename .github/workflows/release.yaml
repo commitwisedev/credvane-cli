@@ -1,0 +1,53 @@
+name: release
+
+# Release the CLI. Publishing a GitHub release whose tag is vX.Y.Z tests the CLI at that tag, builds it for every
+# platform, attests the archives' build provenance, signs SHA256SUMS with Sigstore (keyless: the job's GitHub OIDC
+# identity, no key to keep), and attaches the archives, SHA256SUMS and SHA256SUMS.bundle to that release. Run it by hand (with the tag) to build again for an
+# existing release; assets already on it are replaced.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release's tag, for example v0.1.0
+        required: true
+
+permissions:
+  contents: write      # upload release assets
+  id-token: write      # the OIDC token Sigstore signs with
+  attestations: write  # build provenance attestations
+
+concurrency:
+  group: release-${{ github.event.release.tag_name || inputs.tag }}
+
+jobs:
+  release:
+    if: ${{ startsWith(github.event.release.tag_name || inputs.tag, 'v') }}
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ github.event.release.tag_name || inputs.tag }}
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go vet ./...
+      - run: go test ./...
+      - name: Build
+        run: ./build.sh "$TAG"
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            dist/*.tar.gz
+            dist/*.zip
+      - uses: sigstore/cosign-installer@v3
+      - name: Sign SHA256SUMS
+        run: cosign sign-blob --yes --bundle dist/SHA256SUMS.bundle dist/SHA256SUMS
+      - name: Attach the archives to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" dist/* --clobber

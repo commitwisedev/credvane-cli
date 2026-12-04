@@ -1,0 +1,96 @@
+# Credvane for GitLab CI: read credentials with the job's OIDC token into the job's environment.
+#
+#   include:
+#     - remote: https://raw.githubusercontent.com/commitwisedev/credvane-cli/<release>/integrations/gitlab/credvane.gitlab-ci.yml
+#
+#   deploy:
+#     extends: .credvane:read
+#     id_tokens:
+#       CREDVANE_ID_TOKEN:
+#         aud: https://credvane.example.com/w/<identity-id>   # the trust policy's audience
+#     variables:
+#       CREDVANE_URL: https://credvane.example.com
+#       CREDVANE_CREDENTIALS: deploy-key npm-token=NPM_TOKEN
+#     script:
+#       - ./deploy.sh                                         # sees DEPLOY_KEY and NPM_TOKEN
+#
+# A job with its own before_script replaces this one; add `- !reference [.credvane:read, before_script]` first.
+#
+# GitLab cannot mask values a job sets at runtime, so: never echo them, keep CI_DEBUG_TRACE off in these jobs, and
+# never write them to a dotenv report or artifact (those are stored and downloadable).
+#
+# Variables (job variables, or project/group CI/CD variables):
+#   CREDVANE_URL              Credvane's address (required)
+#   CREDVANE_CREDENTIALS      spec keys separated by spaces, each optionally spec-key=ENV_NAME (required)
+#   CREDVANE_POLICY           the trust policy's name, when several match
+#   CREDVANE_CLI_VERSION      the CLI release to install
+#   CREDVANE_CLI_SHA256       the expected SHA-256 of the CLI archive (linux/amd64 or arm64, whichever the runner is)
+#   CREDVANE_CLI_DOWNLOAD_URL a mirror holding the release's archives and SHA256SUMS
+#   CREDVANE_CLI_PATH         use this credvane binary (for example one baked into the job's image) instead
+#
+# The job's image needs sh, tar, curl or wget, and sha256sum or shasum.
+
+.credvane:read:
+  before_script:
+    - |
+      # credvane: install the CLI (the same steps as integrations/install-cli.sh)
+      credvane_bin="${CREDVANE_CLI_PATH:-}"
+      if [ -z "$credvane_bin" ]; then
+        credvane_bin=$(
+          set -eu
+          fail() { echo "credvane install: $*" >&2; exit 1; }
+          version="${CREDVANE_CLI_VERSION:-v0.1.0}"
+          case "$version" in v*) ;; *) version="v$version" ;; esac
+          case "$version" in *[!A-Za-z0-9.+-]*) fail "the CLI version \"$version\" is not a release version" ;; esac
+          case "$(uname -s)" in Linux) os=linux ;; Darwin) os=darwin ;; *) fail "no CLI release for $(uname -s); set CREDVANE_CLI_PATH" ;; esac
+          case "$(uname -m)" in x86_64|amd64) arch=amd64 ;; aarch64|arm64) arch=arm64 ;; *) fail "no CLI release for $(uname -m); set CREDVANE_CLI_PATH" ;; esac
+          name="credvane_${version}_${os}_${arch}"
+          base="${CREDVANE_CLI_DOWNLOAD_URL:-https://github.com/commitwisedev/credvane-cli/releases/download/$version}"
+          base="${base%/}"
+          root="${TMPDIR:-/tmp}/credvane-cli/$version"
+          if [ -x "$root/$name/credvane" ] && [ -z "${CREDVANE_CLI_SHA256:-}" ]; then echo "$root/$name/credvane"; exit 0; fi
+          download() {
+            if command -v curl > /dev/null 2>&1; then curl -fsSL --retry 3 -o "$2" "$1"
+            elif command -v wget > /dev/null 2>&1; then wget -q -O "$2" "$1"
+            else fail "needs curl or wget to download the CLI"; fi
+          }
+          sha256() {
+            if command -v sha256sum > /dev/null 2>&1; then sha256sum "$1" | cut -d' ' -f1
+            elif command -v shasum > /dev/null 2>&1; then shasum -a 256 "$1" | cut -d' ' -f1
+            else fail "needs sha256sum or shasum to check the CLI download"; fi
+          }
+          mkdir -p "$root"
+          work=$(mktemp -d "$root/.download.XXXXXX")
+          trap 'rm -rf "$work"' EXIT
+          echo "credvane install: downloading $name.tar.gz from $base" >&2
+          download "$base/$name.tar.gz" "$work/$name.tar.gz" || fail "could not download $base/$name.tar.gz"
+          want="${CREDVANE_CLI_SHA256:-}"
+          if [ -z "$want" ]; then
+            download "$base/SHA256SUMS" "$work/SHA256SUMS" || fail "could not download $base/SHA256SUMS"
+            grep -Eq '^[0-9a-f]{64} ' "$work/SHA256SUMS" || fail "$base/SHA256SUMS is not a checksum list (a sign-in page? the release must be readable without one, or set a mirror)"
+            want=$(awk -v f="$name.tar.gz" '$2 == f || $2 == "*" f { print $1 }' "$work/SHA256SUMS")
+            [ -n "$want" ] || fail "SHA256SUMS has no line for $name.tar.gz"
+          fi
+          got=$(sha256 "$work/$name.tar.gz")
+          [ "$got" = "$want" ] || fail "$name.tar.gz has SHA-256 $got, expected $want; not installing it"
+          tar -xzf "$work/$name.tar.gz" -C "$work"
+          [ -f "$work/$name/credvane" ] || fail "$name.tar.gz has no $name/credvane"
+          chmod 0755 "$work/$name/credvane"
+          rm -rf "$root/$name"
+          mv "$work/$name" "$root/$name"
+          echo "$root/$name/credvane"
+        ) || exit 1
+      fi
+    - |
+      # credvane: read the credentials ($CREDVANE_ID_TOKEN is the token; its aud is set in id_tokens)
+      set +x
+      if [ -z "${CREDVANE_URL:-}" ] || [ -z "${CREDVANE_CREDENTIALS:-}" ]; then
+        echo "credvane: set CREDVANE_URL and CREDVANE_CREDENTIALS" >&2
+        exit 1
+      fi
+      set -f
+      # Capture first: `eval "$(cmd)"` would hide the CLI's failure. The output is shell-quoted export lines.
+      credvane_exports=$("$credvane_bin" env --oidc gitlab --format shell $CREDVANE_CREDENTIALS) || exit 1
+      set +f
+      eval "$credvane_exports"
+      unset credvane_exports credvane_bin

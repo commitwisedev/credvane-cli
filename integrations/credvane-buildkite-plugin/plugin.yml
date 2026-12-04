@@ -1,0 +1,42 @@
+name: Credvane
+description: Read credentials from Credvane with the job's OIDC token, redacted in the log, into the step's environment
+author: https://github.com/commitwisedev
+requirements:
+  - buildkite-agent
+configuration:
+  properties:
+    url:
+      type: string
+      description: Credvane's address, for example https://credvane.example.com
+    identity:
+      type: string
+      description: The identity's id; the token's audience is <url>/w/<identity>. Needed unless audience is set
+    audience:
+      type: string
+      description: The audience to ask for, when the trust policy's audience is not <url>/w/<identity>
+    policy:
+      type: string
+      description: The trust policy's name, when several of the identity's policies match the token
+    credentials:
+      description: Spec keys to read, each optionally spec-key=ENV_NAME
+      oneOf:
+        - type: string
+        - type: array
+          items:
+            type: string
+    cli-version:
+      type: string
+      description: The credvane CLI release to install, for example v0.1.0
+    cli-sha256:
+      type: string
+      description: The expected SHA-256 of the CLI archive for the agent's platform
+    cli-download-url:
+      type: string
+      description: A mirror holding the release's archives and SHA256SUMS
+    cli-path:
+      type: string
+      description: Use this credvane binary instead of downloading one
+  required:
+    - url
+    - credentials
+  additionalProperties: false

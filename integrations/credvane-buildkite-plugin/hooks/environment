@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+# Read credentials from Credvane with the job's Buildkite OIDC token and export them for the step's command.
+#
+# The CLI does the work: `buildkite-agent oidc request-token --audience <url>/w/<identity>`, a read per spec, and
+# `buildkite-agent redactor add` for every value (and each line of a multi-line one) before it prints the export
+# lines. This hook only installs the CLI, builds its arguments and evaluates its output; it never prints a value.
+set -euo pipefail
+
+credvane_plugin() {
+  local prefix=BUILDKITE_PLUGIN_CREDVANE_
+  local fail="credvane plugin:"
+
+  # Object entries (`- npm-token: NPM_TOKEN`) reach hooks as BUILDKITE_PLUGIN_CREDVANE_CREDENTIALS_1_NPM_TOKEN, which
+  # loses the spec key's spelling, so only strings are accepted.
+  if compgen -v | grep -Eq "^${prefix}CREDENTIALS_[0-9]+_"; then
+    echo "$fail write each credential as a string, \"spec-key\" or \"spec-key=ENV_NAME\", not a map" >&2
+    return 1
+  fi
+
+  local url="${BUILDKITE_PLUGIN_CREDVANE_URL:-}"
+  local identity="${BUILDKITE_PLUGIN_CREDVANE_IDENTITY:-}"
+  local audience="${BUILDKITE_PLUGIN_CREDVANE_AUDIENCE:-}"
+  local policy="${BUILDKITE_PLUGIN_CREDVANE_POLICY:-}"
+  if [ -z "$url" ]; then
+    echo "$fail set url" >&2
+    return 1
+  fi
+  if [ -z "$identity" ] && [ -z "$audience" ]; then
+    echo "$fail set identity (the audience is <url>/w/<identity>), or audience" >&2
+    return 1
+  fi
+
+  local -a specs=()
+  local item i=0 var
+  set -f
+  for item in ${BUILDKITE_PLUGIN_CREDVANE_CREDENTIALS:-}; do
+    specs+=("$item")
+  done
+  while var="${prefix}CREDENTIALS_$i" && [ -n "${!var+x}" ]; do
+    for item in ${!var}; do
+      specs+=("$item")
+    done
+    i=$((i + 1))
+  done
+  set +f
+  if [ "${#specs[@]}" -eq 0 ]; then
+    echo "$fail credentials names no spec keys" >&2
+    return 1
+  fi
+
+  local bin="${BUILDKITE_PLUGIN_CREDVANE_CLI_PATH:-${CREDVANE_CLI_PATH:-}}"
+  if [ -n "$bin" ]; then
+    if [ ! -x "$bin" ]; then
+      echo "$fail cli-path $bin is not an executable file" >&2
+      return 1
+    fi
+  else
+    # The plugin's settings win; otherwise CREDVANE_CLI_* from the agent's environment (an agent hook can set them
+    # once for every pipeline).
+    local here
+    here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+    bin=$(CREDVANE_CLI_VERSION="${BUILDKITE_PLUGIN_CREDVANE_CLI_VERSION:-${CREDVANE_CLI_VERSION:-}}" \
+      CREDVANE_CLI_SHA256="${BUILDKITE_PLUGIN_CREDVANE_CLI_SHA256:-${CREDVANE_CLI_SHA256:-}}" \
+      CREDVANE_CLI_DOWNLOAD_URL="${BUILDKITE_PLUGIN_CREDVANE_CLI_DOWNLOAD_URL:-${CREDVANE_CLI_DOWNLOAD_URL:-}}" \
+      "$here/lib/install-cli.sh") || return 1
+  fi
+
+  local -a args=(env --url "$url" --oidc buildkite --mask buildkite --format shell)
+  [ -z "$identity" ] || args+=(--identity "$identity")
+  [ -z "$audience" ] || args+=(--audience "$audience")
+  [ -z "$policy" ] || args+=(--policy "$policy")
+
+  echo "--- :lock: Reading ${#specs[@]} credential(s) from Credvane" >&2
+  # Capture first: `eval "$(cmd)"` would hide the CLI's failure. The output is `export NAME='value'` lines, quoted
+  # by the CLI for the shell, and every value is already redacted.
+  local exports
+  exports=$("$bin" "${args[@]}" "${specs[@]}") || return 1
+  eval "$exports"
+}
+
+# Never trace this hook: `set -x` would print the export lines. Restore it afterwards if the pipeline turned it on.
+case $- in
+  *x*) credvane_xtrace=1 ;;
+  *) credvane_xtrace= ;;
+esac
+{ set +x; } 2> /dev/null
+credvane_status=0
+credvane_plugin || credvane_status=$?
+unset -f credvane_plugin
+[ -z "$credvane_xtrace" ] || set -x
+unset credvane_xtrace
+if [ "$credvane_status" -ne 0 ]; then
+  exit "$credvane_status"
+fi
+unset credvane_status

@@ -1,0 +1,43 @@
+name: Credvane credentials
+description: Read credentials from Credvane with the job's OIDC token, masked in the log, into the job's environment.
+author: Commitwise
+branding:
+  icon: lock
+  color: blue
+
+# One action for GitHub, Forgejo and Gitea Actions: their runners hand out OIDC tokens the same way.
+# The job needs `permissions: id-token: write` (Forgejo: `enable-openid-connect: true`).
+#
+# v1 of this action speaks Credvane's machine API v1 (GET /api/v1/credentials/{spec-key}).
+inputs:
+  url:
+    description: Credvane's address, for example https://credvane.example.com.
+    required: true
+  identity:
+    description: The identity's id. The token's audience is <url>/w/<identity>. Needed unless `audience` is set.
+    required: false
+  credentials:
+    description: >-
+      Spec keys to read, one per line (or separated by spaces or commas), each optionally spec-key=ENV_NAME. Without a
+      name the variable is the key in upper case, with - and . as _ (deploy-key → DEPLOY_KEY).
+    required: true
+  policy:
+    description: The trust policy's name, when several of the identity's policies match the token.
+    required: false
+  audience:
+    description: The audience to ask for, when the trust policy's audience is not <url>/w/<identity>.
+    required: false
+  export:
+    description: >-
+      `env` (default): set environment variables for the later steps of this job. `output`: set the step output
+      `credentials`, a JSON object of name → value, for fromJSON(steps.<id>.outputs.credentials).NAME.
+    required: false
+    default: env
+
+outputs:
+  credentials:
+    description: With `export: output`, a JSON object of variable name → value (masked in the log).
+
+runs:
+  using: node24
+  main: dist/index.js
