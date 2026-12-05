@@ -1,5 +1,5 @@
-# Release builds and a locally built binary
-dist/
+# Release builds (build.sh) and a locally built binary. Only the root dist/: the action commits its own dist/.
+/dist/
 /credvane
 /credvane.exe
 # The action's dependencies

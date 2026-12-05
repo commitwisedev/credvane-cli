@@ -2,7 +2,7 @@
 # Build the credvane CLI for every released platform into dist/, with SHA256SUMS.
 #
 #   ./build.sh                 # version "dev"
-#   ./build.sh v0.1.0          # what the release workflow runs for the tag cli/v0.1.0
+#   ./build.sh v0.1.0          # what the release workflow runs for the tag v0.1.0
 #   PLATFORMS="linux/amd64" ./build.sh v0.1.0
 #
 # Static binaries (CGO_ENABLED=0), built with -trimpath so the output does not depend on where it was built.

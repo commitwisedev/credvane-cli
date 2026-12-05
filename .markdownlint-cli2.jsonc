@@ -1,0 +1,15 @@
+// Markdown checks: the house style (plain prose, lines up to 120 characters; tables and code may run longer).
+// Off: MD029 (test plans number steps across code blocks), MD036 (bold labels such as "Admin → Sources" are fine).
+{
+  "config": {
+    "default": true,
+    "MD013": { "line_length": 120, "tables": false, "code_blocks": false, "headings": false },
+    "MD024": { "siblings_only": true },
+    "MD029": false,
+    "MD036": false,
+    "MD033": false,
+    "MD040": false,
+    "MD046": { "style": "fenced" }
+  },
+  "ignores": ["**/node_modules/**", "**/dist/**", "**/CHANGELOG.md"]
+}

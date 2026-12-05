@@ -40,6 +40,11 @@ The settings are in `.golangci.yml`, with the reason for every rule turned off. 
 - oxlint (`.oxlintrc.json`): `===`, no unused variables, rethrown errors keep their `cause`.
 - No runtime dependencies: `dist/index.js` is everything the action runs.
 
+## Markdown
+
+Lines up to 120 characters, except tables and code; bare URLs go in `<...>` (markdownlint,
+`.markdownlint-cli2.jsonc`).
+
 ## Commits
 
 Imperative subjects ("Add ...", "Fix ..."), and a body that says what changed and why.

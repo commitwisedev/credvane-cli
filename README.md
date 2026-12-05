@@ -1,9 +1,9 @@
 # `credvane` CLI
 
-Reads credentials from Credvane, with a session from signing in with the browser, an exchange token or a workload's
-OIDC token, and hands them to programs:
-`login`, `logout`, `ls`, `get`, `env`, `run` (alias `exec`), `inject`. How to use it:
-[reading credentials from a terminal or a pipeline](https://github.com/commitwisedev/credvane/blob/main/docs/guide/tasks/cli.md). The server is
+Reads credentials from Credvane, with a session from signing in with the browser, an exchange token or a workload's OIDC
+token, and hands them to programs: `login`, `logout`, `ls`, `get`, `env`, `run` (alias `exec`), `inject`. How to use it:
+[reading credentials from a terminal or a
+pipeline](https://github.com/commitwisedev/credvane/blob/main/docs/guide/tasks/cli.md). The server is
 [commitwisedev/credvane](https://github.com/commitwisedev/credvane).
 
 This repository also holds the [CI integrations](integrations/README.md) (the GitHub Action, the Buildkite plugin and

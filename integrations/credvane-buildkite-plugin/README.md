@@ -76,8 +76,8 @@ Docker Compose plugin), pass them through, after this plugin:
 ## Development
 
 This repository holds released copies. The source is developed and tested end to end in
-[commitwisedev/credvane-cli](https://github.com/commitwisedev/credvane-cli/tree/main/integrations/credvane-buildkite-plugin); send changes
-there.
+[commitwisedev/credvane-cli](https://github.com/commitwisedev/credvane-cli/tree/main/integrations/credvane-buildkite-plugin);
+send changes there.
 
 ## License
 
