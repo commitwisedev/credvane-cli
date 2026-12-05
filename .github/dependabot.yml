@@ -20,3 +20,7 @@ updates:
     schedule: { interval: weekly }
     groups:
       action: { update-types: [minor, patch] }
+    ignore:
+      # The Action runs on Node 24 (action.yml); its types follow that, not the newest Node.
+      - dependency-name: "@types/node"
+        update-types: [version-update:semver-major]
