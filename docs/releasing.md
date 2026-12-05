@@ -36,9 +36,10 @@ repositories of their own, because GitHub and Buildkite resolve them only at a r
    GitLab template to it.
 2. Copy the directory to its repository, for example
    `rsync -a --delete --exclude .git --exclude .github --exclude LICENSE --exclude .gitignore --exclude node_modules
-   integrations/credvane-action/ ../credvane-action/`, and commit there. The release repositories keep their own CI,
-   licence and `.gitignore`.
-3. Tag it there (`v1.0.0`) and move the major tag (`v1`) for the action; the plugin is referenced by full version
-   (`#v1.0.0`).
+   integrations/credvane-action/ ../credvane-action/`. Commit there on a branch and open a pull request: `main`
+   takes changes only through pull requests, and the action's CI must pass. The release repositories keep their own
+   CI, licence and `.gitignore`.
+3. Once it is merged, tag the merge commit (`v1.0.0`) and move the major tag (`v1`) for the action; the plugin is
+   referenced by full version (`#v1.0.0`).
 
 The GitLab template needs no copy: pipelines `include` it from this repository by CLI release tag.
