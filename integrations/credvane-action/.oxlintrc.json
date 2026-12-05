@@ -1,0 +1,13 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "import", "vitest"],
+  "categories": { "correctness": "error", "suspicious": "warn" },
+  "rules": {
+    "eqeqeq": ["error", "always"],
+    "no-console": "off",
+    "no-unused-vars": ["error", { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_" }],
+    "vitest/require-mock-type-parameters": "off",
+    "no-underscore-dangle": ["warn", { "allow": ["__ACTION_VERSION__"] }]
+  },
+  "ignorePatterns": ["dist"]
+}

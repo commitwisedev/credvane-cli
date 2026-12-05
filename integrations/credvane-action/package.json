@@ -8,11 +8,16 @@
   "scripts": {
     "build": "node build.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "lint": "oxlint",
+    "format": "prettier --write 'src/**/*.ts' 'test/**/*.ts' '*.{ts,mjs,json}'",
+    "format:check": "prettier --check 'src/**/*.ts' 'test/**/*.ts' '*.{ts,mjs,json}'"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
     "esbuild": "^0.25.0",
+    "oxlint": "^1.96.0",
+    "prettier": "^3.10.2",
     "typescript": "^7.0.2",
     "vitest": "^5.0.5"
   }

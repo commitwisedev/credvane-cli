@@ -183,7 +183,7 @@ func (c *Client) get(path, spec string, out any) error {
 	if err != nil {
 		var uerr *url.Error
 		if errors.As(err, &uerr) {
-			return fmt.Errorf("could not reach Credvane at %s: %v", c.base, uerr.Err)
+			return fmt.Errorf("could not reach Credvane at %s: %w", c.base, uerr.Err)
 		}
 		return err
 	}

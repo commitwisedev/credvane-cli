@@ -76,7 +76,7 @@
           tar -xzf "$work/$name.tar.gz" -C "$work"
           [ -f "$work/$name/credvane" ] || fail "$name.tar.gz has no $name/credvane"
           chmod 0755 "$work/$name/credvane"
-          rm -rf "$root/$name"
+          rm -rf "${root:?}/${name:?}"
           mv "$work/$name" "$root/$name"
           echo "$root/$name/credvane"
         ) || exit 1

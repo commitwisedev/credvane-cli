@@ -111,6 +111,6 @@ else
 fi
 [ -f "$work/$name/$exe" ] || fail "$archive has no $name/$exe"
 chmod 0755 "$work/$name/$exe"
-rm -rf "$root/$name"
+rm -rf "${root:?}/${name:?}"
 mv "$work/$name" "$root/$name"
 echo "$bin"

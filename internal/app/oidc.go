@@ -144,7 +144,7 @@ func githubToken(requestURL, requestToken, audience string) (string, error) {
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	resp, err := client.Do(req)
 	if err != nil {
-		return "", fmt.Errorf("asking the runner for an OIDC token: %v", err)
+		return "", fmt.Errorf("asking the runner for an OIDC token: %w", err)
 	}
 	defer resp.Body.Close()
 	body, _ := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
@@ -170,7 +170,7 @@ func buildkiteToken(audience string) (string, error) {
 	cmd := exec.Command(path, "oidc", "request-token", "--audience", audience)
 	cmd.Stdout, cmd.Stderr = &out, &errOut
 	if err := cmd.Run(); err != nil {
-		return "", fmt.Errorf("buildkite-agent oidc request-token failed: %v: %s", err,
+		return "", fmt.Errorf("buildkite-agent oidc request-token failed: %w: %s", err,
 			strings.TrimSpace(errOut.String()))
 	}
 	return strings.TrimSpace(out.String()), nil

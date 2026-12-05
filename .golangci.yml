@@ -1,0 +1,44 @@
+# Go checks for the CLI; see docs/code-style.md. Run: mise exec -- golangci-lint run
+version: "2"
+linters:
+  default: standard   # errcheck, govet, ineffassign, staticcheck, unused
+  enable:
+    - misspell
+    - bodyclose
+    - errorlint
+    - gosec
+  settings:
+    errcheck:
+      # Writing to the terminal, closing what was only read, and best-effort cleanup: nothing useful to do on error.
+      # A file that was written is closed with its error checked (writePrivate, appendPrivate).
+      exclude-functions:
+        - fmt.Fprint
+        - fmt.Fprintf
+        - fmt.Fprintln
+        - (io.Closer).Close
+        - (*os.File).Close
+        - (net.Listener).Close
+        - os.Remove
+        - (*net/http.Server).Serve
+        - (*net/http.Server).Shutdown
+        - (*os/exec.Cmd).Wait
+    gosec:
+      excludes:
+        - G101  # "hardcoded credentials": these are environment variable names and paths, not secrets
+        - G104  # unhandled errors: errcheck covers them
+        - G204  # a command from a variable: `run` executes the program the person named, by design
+        - G304  # a file from a variable: the CLI reads the files the person names (--token-file, --config)
+    staticcheck:
+      checks:
+        - all
+        - -ST1005  # error strings may start with "Credvane", the product's name
+        - -ST1000  # package comments
+  exclusions:
+    rules:
+      # Test servers and fixtures: a failed write fails the test anyway.
+      - path: _test\.go
+        linters: [errcheck, gosec]
+formatters:
+  enable:
+    - gofmt
+    - goimports

@@ -72,7 +72,7 @@ func (m *masker) mask(value string) error {
 			cmd := exec.Command(agent, "redactor", "add")
 			cmd.Stdin = strings.NewReader(l)
 			if out, err := cmd.CombinedOutput(); err != nil {
-				return fmt.Errorf("buildkite-agent redactor add failed: %v: %s", err, strings.TrimSpace(string(out)))
+				return fmt.Errorf("buildkite-agent redactor add failed: %w: %s", err, strings.TrimSpace(string(out)))
 			}
 		}
 	}

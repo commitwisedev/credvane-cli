@@ -25,6 +25,7 @@ go install credvane.dev/cli/cmd/credvane@latest
 
 ```
 mise exec -- go test ./...                     # unit tests and the built binary, against fake servers
+mise run lint                                  # golangci-lint, shellcheck, action lint (docs/code-style.md)
 mise exec -- go build -o credvane ./cmd/credvane
 ./build.sh v0.1.0                              # release archives and SHA256SUMS in dist/, every platform
 CREDVANE_KEYCHAIN_TEST=1 mise exec -- go test -run TestSystemKeychain ./internal/app   # the real OS keychain

@@ -47,7 +47,7 @@ func configPath(env func(string) string) (string, error) {
 	}
 	dir, err := os.UserConfigDir()
 	if err != nil {
-		return "", fmt.Errorf("no configuration directory (%v); set %s", err, EnvConfig)
+		return "", fmt.Errorf("no configuration directory (%w); set %s", err, EnvConfig)
 	}
 	return filepath.Join(dir, "credvane", "login.json"), nil
 }
@@ -209,7 +209,7 @@ func (c *conn) resolve() (*Client, error) {
 }
 
 func (c *conn) readTokenFile(path string) (string, error) {
-	var r io.Reader = c.sys.Stdin
+	r := c.sys.Stdin
 	if path != "-" {
 		f, err := os.Open(path)
 		if err != nil {

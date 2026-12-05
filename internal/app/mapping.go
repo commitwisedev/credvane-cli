@@ -72,7 +72,7 @@ func ParseDotenv(r io.Reader, file string) ([]Entry, error) {
 		}
 		value, err := unquote(strings.TrimSpace(raw))
 		if err != nil {
-			return nil, fmt.Errorf("%s:%d: %v", file, line, err)
+			return nil, fmt.Errorf("%s:%d: %w", file, line, err)
 		}
 		if spec, isRef := strings.CutPrefix(value, RefScheme); isRef {
 			if spec == "" || strings.ContainsAny(spec, "/?# ") {
@@ -84,7 +84,7 @@ func ParseDotenv(r io.Reader, file string) ([]Entry, error) {
 		}
 	}
 	if err := sc.Err(); err != nil {
-		return nil, fmt.Errorf("%s: %v", file, err)
+		return nil, fmt.Errorf("%s: %w", file, err)
 	}
 	return out, nil
 }

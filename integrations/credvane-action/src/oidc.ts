@@ -8,8 +8,8 @@ export const NO_TOKEN =
 /** Asks the runner (GitHub, Forgejo, Gitea) for a token with the audience. */
 export async function requestToken(runner: Runner, audience: string): Promise<string> {
   const requestUrl = runner.env.ACTIONS_ID_TOKEN_REQUEST_URL
-  const requestToken = runner.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN
-  if (!requestUrl || !requestToken) throw new Error(NO_TOKEN)
+  const runnerToken = runner.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN
+  if (!requestUrl || !runnerToken) throw new Error(NO_TOKEN)
   let url: URL
   try {
     url = new URL(requestUrl)
@@ -20,12 +20,12 @@ export async function requestToken(runner: Runner, audience: string): Promise<st
   let res: Response
   try {
     res = await fetch(url, {
-      headers: { Authorization: `bearer ${requestToken}`, Accept: 'application/json' },
+      headers: { Authorization: `bearer ${runnerToken}`, Accept: 'application/json' },
       redirect: 'manual',
       signal: AbortSignal.timeout(30_000),
     })
   } catch (e) {
-    throw new Error(`asking the runner for an OIDC token: ${(e as Error).message}`)
+    throw new Error(`asking the runner for an OIDC token: ${(e as Error).message}`, { cause: e })
   }
   if (res.status !== 200) throw new Error(`the runner refused an OIDC token (${res.status})`)
   let value: unknown

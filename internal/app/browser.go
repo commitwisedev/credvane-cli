@@ -70,7 +70,7 @@ func browserLogin(base *url.URL, pasteCode bool, sys IO) (*session, error) {
 	} else {
 		ln, err := net.Listen("tcp", "127.0.0.1:0")
 		if err != nil {
-			return nil, fmt.Errorf("could not listen on this machine for the browser (%v); use --no-browser", err)
+			return nil, fmt.Errorf("could not listen on this machine for the browser (%w); use --no-browser", err)
 		}
 		defer ln.Close()
 		q.Set("port", strconv.Itoa(ln.Addr().(*net.TCPAddr).Port))
@@ -160,7 +160,7 @@ func exchangeCode(base *url.URL, code, verifier string) (*session, error) {
 	req.Header.Set("User-Agent", "credvane-cli/"+Version())
 	resp, err := noRedirects().Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("could not reach Credvane at %s: %v", base, err)
+		return nil, fmt.Errorf("could not reach Credvane at %s: %w", base, err)
 	}
 	defer resp.Body.Close()
 	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 64<<10))

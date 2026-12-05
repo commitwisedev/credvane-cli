@@ -2,3 +2,21 @@
 go = "1.24"
 node = "24"
 pnpm = "12"
+# Code style (docs/code-style.md)
+"aqua:golangci/golangci-lint" = "2"
+"aqua:koalaman/shellcheck" = "0.11"
+
+[tasks.lint]
+description = "Check code style: golangci-lint, shellcheck, and oxlint and Prettier for the action (docs/code-style.md)"
+run = """
+golangci-lint run ./...
+shellcheck -S warning build.sh integrations/install-cli.sh integrations/test/run.sh integrations/credvane-buildkite-plugin/hooks/environment integrations/credvane-buildkite-plugin/lib/install-cli.sh
+(cd integrations/credvane-action && pnpm lint && pnpm format:check)
+"""
+
+[tasks.format]
+description = "Format Go (gofmt, goimports) and the action's TypeScript (Prettier)"
+run = """
+golangci-lint fmt ./...
+(cd integrations/credvane-action && pnpm format)
+"""
