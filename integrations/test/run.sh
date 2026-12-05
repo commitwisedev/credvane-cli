@@ -244,7 +244,10 @@ e=lambda o: base64.urlsafe_b64encode(json.dumps(o).encode()).rstrip(b"=").decode
 print(e({"alg":"RS256"})+"."+e({"iss":"https://gitlab.example.com","aud":sys.argv[1]})+".c2ln")' "$audience")
 gl() { # run the before_script with sh -e (as GitLab does), then write the environment
   : > "$work/requests.log"
-  env GITLAB_CI=true CREDVANE_ID_TOKEN="$gitlab_token" CREDVANE_URL="$base" TMPDIR="$work/gl-tmp" "$@" \
+  # A GitLab job has no other platform's variables. Without this, running these tests on GitHub Actions makes the CLI
+  # register values with GitHub's log masking (::add-mask::), which is right on GitHub and wrong here.
+  env -u GITHUB_ACTIONS -u GITEA_ACTIONS -u FORGEJO_ACTIONS -u BUILDKITE \
+    GITLAB_CI=true CREDVANE_ID_TOKEN="$gitlab_token" CREDVANE_URL="$base" TMPDIR="$work/gl-tmp" "$@" \
     sh -ec ". '$work/gitlab.sh'
       python3 -c 'import json,os,sys; json.dump({k: os.environ.get(k) for k in [\"DEPLOY_KEY\",\"SSH_KEY\"]}, open(sys.argv[1],\"w\"))' '$work/gl-env.json'"
 }
