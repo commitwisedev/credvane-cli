@@ -1,5 +1,5 @@
 [tools]
-go = "1.24"
+go = "1.26"
 node = "24"
 pnpm = "12"
 # Code style (docs/code-style.md)
