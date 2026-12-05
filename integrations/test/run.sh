@@ -33,6 +33,11 @@ unmasked() { grep -v '^::add-mask::' "$1" | grep -q 's3cret'; }
 clean() { ! grep -q 's3cret' "$1"; }
 masked_only() { ! unmasked "$1"; }
 
+# --- metadata files parse as YAML (GitHub and Buildkite read them; an unquoted ": " breaks them) ----------------------
+for meta in credvane-action/action.yml credvane-buildkite-plugin/plugin.yml gitlab/credvane.gitlab-ci.yml; do
+  check "$meta is valid YAML" python3 -c 'import sys, yaml; yaml.safe_load(open(sys.argv[1]))' "$integrations/$meta"
+done
+
 # --- copies of the installer ---------------------------------------------------------------------------------------
 check "credvane-buildkite-plugin has the same install-cli.sh" \
   cmp -s "$integrations/install-cli.sh" "$integrations/credvane-buildkite-plugin/lib/install-cli.sh"

@@ -36,7 +36,7 @@ inputs:
 
 outputs:
   credentials:
-    description: With `export: output`, a JSON object of variable name → value (masked in the log).
+    description: 'With `export: output`, a JSON object of variable name → value (masked in the log).'
 
 runs:
   using: node24
