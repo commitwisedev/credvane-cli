@@ -39,7 +39,7 @@
         credvane_bin=$(
           set -eu
           fail() { echo "credvane install: $*" >&2; exit 1; }
-          version="${CREDVANE_CLI_VERSION:-v0.1.0}"
+          version="${CREDVANE_CLI_VERSION:-v0.1.1}"
           case "$version" in v*) ;; *) version="v$version" ;; esac
           case "$version" in *[!A-Za-z0-9.+-]*) fail "the CLI version \"$version\" is not a release version" ;; esac
           case "$(uname -s)" in Linux) os=linux ;; Darwin) os=darwin ;; *) fail "no CLI release for $(uname -s); set CREDVANE_CLI_PATH" ;; esac
