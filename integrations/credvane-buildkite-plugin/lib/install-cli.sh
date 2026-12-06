@@ -16,7 +16,7 @@
 # Needs curl or wget, tar (unzip on Windows), and sha256sum or shasum. Messages go to stderr.
 set -eu
 
-DEFAULT_VERSION=v0.1.0
+DEFAULT_VERSION=v0.1.1
 
 fail() {
   echo "credvane install: $*" >&2
