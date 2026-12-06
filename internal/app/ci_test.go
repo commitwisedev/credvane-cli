@@ -195,6 +195,37 @@ func TestUntrustedTokenNamesASwitchedOffPolicy(t *testing.T) {
 	}
 }
 
+func TestAnAudienceForAnIssuedTokenIsFlagged(t *testing.T) {
+	ws := newWorkloadServer(t)
+	h := ciHarness(t, ws.URL)
+	h.env["CI_TOKEN"] = ciToken
+	if code := h.run("get", "--oidc", "env:CI_TOKEN", "--audience", "https://elsewhere.example.com", "deploy-key"); code != 0 {
+		t.Fatalf("exit %d: %s", code, h.stderr.String())
+	}
+	if msg := h.stderr.String(); !strings.Contains(msg, "warning: --audience is not used with --oidc env:CI_TOKEN") {
+		t.Errorf("no warning:\n%s", msg)
+	}
+	if h.stdout.String() != keyValue {
+		t.Fatal("the read should still work")
+	}
+}
+
+func TestAnAudienceForARequestedTokenIsUsedQuietly(t *testing.T) {
+	ws := newWorkloadServer(t)
+	h := ciHarness(t, ws.URL)
+	var asked string
+	r := runner(t, &asked)
+	h.env["ACTIONS_ID_TOKEN_REQUEST_URL"] = r.URL + "/token?api-version=2.0"
+	h.env["ACTIONS_ID_TOKEN_REQUEST_TOKEN"] = "runner-secret"
+	h.run("get", "--oidc", "github", "--audience", "https://aud.example.com", "deploy-key")
+	if asked != "https://aud.example.com" {
+		t.Fatalf("asked for %q", asked)
+	}
+	if strings.Contains(h.stderr.String(), "is not used") {
+		t.Errorf("warned for a token it asked for:\n%s", h.stderr.String())
+	}
+}
+
 func TestRunWithOIDCKeepsTheRunnerVariables(t *testing.T) {
 	ws := newWorkloadServer(t)
 	h := ciHarness(t, ws.URL)

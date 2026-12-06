@@ -83,6 +83,8 @@ With the workload's own OIDC token (CI jobs, pods):
   --audience AUD       the audience, when the trust policy's is not <url>/w/<ID>
   --policy NAME        the trust policy, when several match
   Each also reads $CREDVANE_OIDC, $CREDVANE_IDENTITY, $CREDVANE_AUDIENCE, $CREDVANE_POLICY.
+  --identity and --audience apply to github and buildkite, which ask for a token. A gitlab, env: or file: token is
+  already issued with its own audience; the CLI warns if one is given.
 
   --mask auto|github|buildkite|none
                        register values with the CI log masking before using them (default auto: on in GitHub,

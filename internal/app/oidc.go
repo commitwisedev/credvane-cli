@@ -43,6 +43,7 @@ func (c *conn) workload(u, mode string) (*Client, error) {
 			return nil, err
 		}
 	}
+	c.warnUnusedAudience(mode)
 	token, err := c.platformToken(mode, audience)
 	if err != nil {
 		return nil, err
@@ -54,6 +55,31 @@ func (c *conn) workload(u, mode string) (*Client, error) {
 	base.workload = true
 	base.policy = firstNonEmpty(c.policy, c.env(EnvPolicy))
 	return base, nil
+}
+
+// warnUnusedAudience says so when an audience was given for a token that is already issued (gitlab, env:, file:): it
+// carries the audience it was issued with, and the one asked for here cannot change that.
+func (c *conn) warnUnusedAudience(mode string) {
+	if mode != "gitlab" && !strings.HasPrefix(mode, "env:") && !strings.HasPrefix(mode, "file:") {
+		return
+	}
+	var given string
+	switch {
+	case c.audience != "":
+		given = "--audience"
+	case c.env(EnvAudience) != "":
+		given = "$" + EnvAudience
+	case c.identity != "":
+		given = "--identity"
+	default:
+		return
+	}
+	where := "where the token is issued"
+	if mode == "gitlab" {
+		where = "in the job's id_tokens (aud:)"
+	}
+	fmt.Fprintf(c.sys.Stderr, "warning: %s is not used with --oidc %s: that token is already issued, with its own "+
+		"audience. Set the audience %s, and the same one in the trust policy.\n", given, mode, where)
 }
 
 // detect picks the platform from the environment its runner sets.
