@@ -96,7 +96,7 @@ pnpm build                      # bundles src/ into dist/index.js, which is comm
 | Message | Cause |
 |---|---|
 | `this job has no OIDC token` | The job lacks `permissions: id-token: write` (Forgejo: `enable-openid-connect: true`), or it is a pull request from a fork |
-| `Credvane did not trust the OIDC token` | The issuer is not configured in Credvane, or the token is expired (`401`) |
+| `Credvane did not trust the OIDC token` | No enabled trust policy names the token's issuer (the issuer is not configured, or its policies are switched off), or the token is expired (`401`) |
 | `no trust policy lets this token read ...` | No policy matches the token's claims, which the message lists (`403`) |
 | `the identity holds no active credential for ...` | Nothing active is held for that spec (`404`) |
 | `name one with the policy input` | Several policies match: set `policy` (`409`) |

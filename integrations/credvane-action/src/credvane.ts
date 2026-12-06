@@ -48,8 +48,9 @@ export function describeStatus(status: number, spec: string, serverMessage: stri
   switch (status) {
     case 401:
       return (
-        'Credvane did not trust the OIDC token: its issuer is not configured, it is expired or not yet valid, ' +
-        `or its signature does not check${server}.${describeClaims(token)}`
+        'Credvane did not trust the OIDC token: no enabled trust policy names its issuer (the issuer is not ' +
+        'configured, or its policies are switched off), the token is expired or not yet valid, or its signature ' +
+        `does not check${server}.${describeClaims(token)}`
       )
     case 403:
       return (

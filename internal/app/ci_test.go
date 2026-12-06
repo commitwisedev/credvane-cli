@@ -179,6 +179,22 @@ func TestForbiddenShowsTheClaims(t *testing.T) {
 	}
 }
 
+func TestUntrustedTokenNamesASwitchedOffPolicy(t *testing.T) {
+	ws := newWorkloadServer(t)
+	h := ciHarness(t, ws.URL)
+	other := jwt(map[string]any{"iss": "https://gitlab.example.com", "aud": "x", "sub": "project_path:example-org/api"})
+	h.env["CI_TOKEN"] = other
+	if code := h.run("get", "--oidc", "env:CI_TOKEN", "deploy-key"); code != 1 {
+		t.Fatalf("exit %d: %s", code, h.stderr.String())
+	}
+	msg := h.stderr.String()
+	for _, want := range []string{"did not trust the OIDC token", "switched off", `iss="https://gitlab.example.com"`} {
+		if !strings.Contains(msg, want) {
+			t.Errorf("message lacks %q:\n%s", want, msg)
+		}
+	}
+}
+
 func TestRunWithOIDCKeepsTheRunnerVariables(t *testing.T) {
 	ws := newWorkloadServer(t)
 	h := ciHarness(t, ws.URL)

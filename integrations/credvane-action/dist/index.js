@@ -85,7 +85,7 @@ function describeStatus(status, spec, serverMessage, token) {
   const server = serverMessage ? ` (Credvane said: ${serverMessage})` : "";
   switch (status) {
     case 401:
-      return `Credvane did not trust the OIDC token: its issuer is not configured, it is expired or not yet valid, or its signature does not check${server}.${describeClaims(token)}`;
+      return `Credvane did not trust the OIDC token: no enabled trust policy names its issuer (the issuer is not configured, or its policies are switched off), the token is expired or not yet valid, or its signature does not check${server}.${describeClaims(token)}`;
     case 403:
       return `no trust policy lets this token read "${spec}"${server}. Compare the policy's issuer, audience and claims with the token's:${describeClaims(token)}`;
     case 404:

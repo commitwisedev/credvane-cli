@@ -49,6 +49,7 @@ beforeAll(async () => {
       const key = decodeURIComponent(m[1]!)
       if (key === 'forbidden') return json(403, { message: 'no policy' })
       if (key === 'conflict') return json(409, {})
+      if (key === 'untrusted') return json(401, {})
       const value = VALUES[key]
       if (value === undefined) return json(404, { message: 'no active credential' })
       return json(200, { specKey: key, value })
@@ -162,6 +163,14 @@ describe('run', () => {
     expect(message).toContain(`aud="${base}/w/${identity}"`)
     expect(message).not.toContain('exp=')
     expect(message).not.toContain(issued[0])
+  })
+
+  it('names a switched-off policy among the causes of a 401', async () => {
+    const err = await run(runner({ credentials: 'untrusted' })).catch((e: Error) => e)
+    const message = (err as Error).message
+    expect(message).toContain('did not trust the OIDC token')
+    expect(message).toContain('its policies are switched off')
+    expect(message).toContain('iss="https://token.example.com"')
   })
 
   it('asks for the policy input on 409', async () => {

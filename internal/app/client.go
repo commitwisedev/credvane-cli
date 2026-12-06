@@ -60,8 +60,9 @@ func (e *APIError) Error() string {
 	if e.Workload {
 		switch e.Status {
 		case http.StatusUnauthorized:
-			return "Credvane did not trust the OIDC token: its issuer is not configured, it is expired or not yet " +
-				"valid, or its signature does not check" + server + "." + e.claims()
+			return "Credvane did not trust the OIDC token: no enabled trust policy names its issuer (the issuer is " +
+				"not configured, or its policies are switched off), the token is expired or not yet valid, or its " +
+				"signature does not check" + server + "." + e.claims()
 		case http.StatusForbidden:
 			return "no trust policy lets this token read" + e.what() + server + ". Compare the policy's issuer, " +
 				"audience and claims with the token's:" + e.claims()
