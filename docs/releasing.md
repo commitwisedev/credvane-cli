@@ -3,7 +3,10 @@
 ## The CLI
 
 `./build.sh [version]` builds Linux, macOS and Windows (amd64 and arm64) into `dist/` as archives with `SHA256SUMS`;
-`PLATFORMS="linux/amd64" ./build.sh` builds fewer. CI (`.github/workflows/ci.yaml`) runs it on every change.
+`PLATFORMS="linux/amd64" ./build.sh` builds fewer. Archives are named `credvane_<os>_<arch>`, without the version, so
+`https://github.com/commitwisedev/credvane-cli/releases/latest/download/<archive>` always fetches the newest release
+(the website links to it). Releases up to v0.1.0 had the version in the name; the installers in `integrations/` know
+both. CI (`.github/workflows/ci.yaml`) runs it on every change.
 
 To release, publish a GitHub release whose tag is `vX.Y.Z` (**Releases → Draft a new release**, or
 `gh release create vX.Y.Z --target main --generate-notes`). `.github/workflows/release.yaml` then tests the CLI at that

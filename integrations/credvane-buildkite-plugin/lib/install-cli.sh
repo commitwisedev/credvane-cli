@@ -51,7 +51,11 @@ if [ "$os" = windows ]; then
   exe=credvane.exe
   ext=zip
 fi
-name="credvane_${version}_${os}_${arch}"
+# Releases up to v0.1.0 had the version in the archive's name; later ones do not.
+case "$version" in
+  v0.0.* | v0.1.0) name="credvane_${version}_${os}_${arch}" ;;
+  *) name="credvane_${os}_${arch}" ;;
+esac
 archive="$name.$ext"
 
 base="${CREDVANE_CLI_DOWNLOAD_URL:-https://github.com/commitwisedev/credvane-cli/releases/download/$version}"

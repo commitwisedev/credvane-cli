@@ -49,7 +49,7 @@ check "the GitLab template installs the same default version ($default_version)"
 os=$(uname -s | tr '[:upper:]' '[:lower:]')
 case "$(uname -m)" in x86_64 | amd64) arch=amd64 ;; *) arch=arm64 ;; esac
 version=v9.9.9-test
-name="credvane_${version}_${os}_${arch}"
+name="credvane_${os}_${arch}"
 mkdir -p "$work/build/$name" "$work/release"
 (cd "$repo" && CGO_ENABLED=0 go build -trimpath \
   -ldflags "-X credvane.dev/cli/internal/app.version=$version" \
