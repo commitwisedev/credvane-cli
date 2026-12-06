@@ -11,8 +11,9 @@ the GitLab template), because they are tested against the CLI built from here.
 
 ## Install
 
-Download the archive for your system from [Releases](https://github.com/commitwisedev/credvane-cli/releases) and check
-it against `SHA256SUMS`. Releases are signed and have build provenance:
+Download the archive for your system from [Releases](https://github.com/commitwisedev/credvane-cli/releases)
+(`credvane_<os>_<arch>`; `.../releases/latest/download/credvane_linux_amd64.tar.gz` is always the newest) and check it
+against `SHA256SUMS`. Releases are signed and have build provenance:
 `gh attestation verify <archive> -R commitwisedev/credvane-cli`, or `cosign verify-blob` with `SHA256SUMS.bundle` (see
 [the CLI guide](https://github.com/commitwisedev/credvane/blob/main/docs/guide/tasks/cli.md#install)). Or build it
 with Go:

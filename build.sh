@@ -18,7 +18,9 @@ mkdir -p dist
 for platform in $platforms; do
   os="${platform%/*}"
   arch="${platform#*/}"
-  name="credvane_${version}_${os}_${arch}"
+  # No version in the name, so .../releases/latest/download/credvane_linux_amd64.tar.gz always fetches the newest
+  # release. The version is in the binary (credvane --version) and the release's tag.
+  name="credvane_${os}_${arch}"
   exe="credvane"
   [ "$os" = windows ] && exe="credvane.exe"
   mkdir -p "dist/$name"

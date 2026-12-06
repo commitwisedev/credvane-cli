@@ -44,7 +44,7 @@
           case "$version" in *[!A-Za-z0-9.+-]*) fail "the CLI version \"$version\" is not a release version" ;; esac
           case "$(uname -s)" in Linux) os=linux ;; Darwin) os=darwin ;; *) fail "no CLI release for $(uname -s); set CREDVANE_CLI_PATH" ;; esac
           case "$(uname -m)" in x86_64|amd64) arch=amd64 ;; aarch64|arm64) arch=arm64 ;; *) fail "no CLI release for $(uname -m); set CREDVANE_CLI_PATH" ;; esac
-          name="credvane_${version}_${os}_${arch}"
+          case "$version" in v0.0.*|v0.1.0) name="credvane_${version}_${os}_${arch}" ;; *) name="credvane_${os}_${arch}" ;; esac
           base="${CREDVANE_CLI_DOWNLOAD_URL:-https://github.com/commitwisedev/credvane-cli/releases/download/$version}"
           base="${base%/}"
           root="${TMPDIR:-/tmp}/credvane-cli/$version"
